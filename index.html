@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisis Kesehatan</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=1.1">
+</head>
+<body>
+
+    <video autoplay loop muted playsinline class="bg-video">
+        <source src="{{ url_for('static', filename='background.mp4') }}" type="video/mp4">
+    </video>
+    
+    <div class="video-overlay"></div>
+
+    <div class="container">
+        
+        <div class="header-section">
+            <div class="title-card">
+                <div class="marquee-wrapper">
+                    <h1 class="running-text">
+                        <span>"HEALTH DETECTION"</span>
+                        <span>"HEALTH DETECTION"</span>       
+                    </h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📈 Deteksi Gizi Balita</h2>
+            <form action="/predict_stunting" method="POST">
+                <label for="umur">Umur (bulan)</label>
+                <input type="number" id="umur" name="umur" min="0" max="36" placeholder="Masukkan usia" required>
+
+                <label for="jk">Jenis Kelamin</label>
+                <select id="jk" name="jk" required>
+                    <option value="" disabled selected>Pilih Jenis Kelamin</option>
+                    <option value="1">Laki-laki</option>
+                    <option value="0">Perempuan</option>
+                </select>
+
+                <label for="tinggi">Tinggi Badan (cm)</label>
+                <input type="number" id="tinggi" name="tinggi" min="45" max="110" step="0.1" placeholder="Masukkan tinggi badan" required>
+
+                <button type="submit">Deteksi Sekarang</button>
+            </form>
+
+            {% if prediction_stunting %}
+            <div class="result {% if prediction_stunting == 'Sangat Pendek' %}red{% elif prediction_stunting == 'Pendek' %}pink{% elif prediction_stunting == 'Normal' %}lightgreen{% elif prediction_stunting == 'Tinggi' %}darkgreen{% endif %}">
+                <span class="status-title">Status: {{ prediction_stunting }}</span>
+                <div class="advice-box">
+                    <strong>Saran Kesehatan:</strong>
+                    <p class="advice-text">
+                        {% if prediction_stunting == 'Sangat Pendek' %}
+                            Darurat! Segera konsultasi ke dokter atau puskesmas terdekat untuk penanganan intensif.
+                        {% elif prediction_stunting == 'Pendek' %}
+                            Perlu perhatian! Tingkatkan asupan protein hewani, mineral, dan rutin cek anak ke posyandu.
+                        {% elif prediction_stunting == 'Normal' %}
+                            Bagus! Pertumbuhan sesuai standar, tetap jaga pola makan bergizi dan seimbang.
+                        {% elif prediction_stunting == 'Tinggi' %}
+                            Pertumbuhan sangat baik. Pastikan asupan nutrisi tetap seimbang.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2>📈 Deteksi Kanker Paru-Paru</h2>
+            <form action="/predict_paru" method="POST" oninput="ageValue.value = ageRange.value">
+                <div class="form-grid">
+                    
+                    <label for="gender">Jenis Kelamin</label>
+                    <select id="gender" name="gender" required>
+                        <option value="" disabled selected>Pilih Jenis Kelamin</option>
+                        <option value="1">Laki-laki</option>
+                        <option value="0">Perempuan</option>
+                    </select>
+
+                    <label for="ageRange">Umur</label>
+                    <div class="range-container">
+                        <input type="range" id="ageRange" name="usia" min="1" max="110" value="1">
+                        <output name="ageValue" id="ageValue">1</output>
+                    </div>
+
+                    <label for="merokok">Apakah Merokok?</label>
+                    <select id="merokok" name="merokok" required>
+                        <option value="1">Ya</option>
+                        <option value="0">Tidak</option>
+                    </select>
+
+                    <label for="jari_kuning">Apakah Mengalami Jari Berwarna Kuning?</label>
+                    <select id="jari_kuning" name="jari_kuning" required>
+                        <option value="1">Ya</option>
+                        <option value="0">Tidak</option>
+                    </select>
+
+                    <label for="penyakit_kronis">Apakah Mengalami Penyakit Kronis?</label>
+                    <select id="penyakit_kronis" name="penyakit_kronis" required>
+                        <option value="1">Ya</option>
+                        <option value="0">Tidak</option>
+                    </select>
+
+                    <label for="mengi">Apakah Mengalami Mengi?</label>
+                    <select id="mengi" name="mengi" required>
+                        <option value="1">Ya</option>
+                        <option value="0">Tidak</option>
+                    </select>
+
+                    <label for="batuk">Apakah Mengalami Batuk?</label>
+                    <select id="batuk" name="batuk" required> <option value="1">Ya</option>
+                        <option value="0">Tidak</option>
+                    </select>
+
+                    <label for="sesak">Apakah Mengalami Sesak Napas?</label>
+                    <select id="sesak" name="sesak" required>
+                        <option value="1">Ya</option>
+                        <option value="0">Tidak</option>
+                    </select>
+
+                    <label for="nyeri_dada">Apakah Mengalami Nyeri Dada?</label>
+                    <select id="nyeri_dada" name="nyeri_dada" required>
+                        <option value="1">Ya</option>
+                        <option value="0">Tidak</option>
+                    </select>
+                </div>
+                <button type="submit">Deteksi Sekarang</button>
+            </form>
+
+            {% if prediction_paru %}
+            <div class="hasil {% if prediction_paru == 'Tidak Terindikasi' %}green{% else %}red{% endif %}">
+                <span class="status-title">Hasil: {{ prediction_paru }}</span>
+                <div class="advice-box">
+                    <strong>Saran Kesehatan:</strong>
+                    <p class="advice-text">
+                        {% if prediction_paru == 'Tidak Terindikasi' %}
+                            Tidak ditemukan indikasi kanker paru. Tetap terapkan pola hidup sehat, rutin berolahraga, konsumsi makanan bergizi, serta hindari rokok dan paparan asap rokok.
+                        {% elif prediction_paru == 'Terindikasi' %}
+                            Ditemukan indikasi kanker paru. Segera lakukan pemeriksaan lebih lanjut ke dokter atau fasilitas kesehatan untuk mendapatkan penanganan yang tepat.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+    </div> 
+</body>
+</html>
